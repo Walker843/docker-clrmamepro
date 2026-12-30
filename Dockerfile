@@ -5,7 +5,8 @@
 FROM jlesage/baseimage-gui:ubuntu-24.04-v4
 
 # Enable 32-bit architecture support and install Wine + dependencies
-RUN { getent group staff >/dev/null || groupadd -g 50 staff; } && \
+RUN printf 'root:x:0:0:root:/root:/bin/sh\n' > /tmp/.passwd && \
+    printf 'root:x:0:\nstaff:x:50:\n' > /tmp/.group && \
     dpkg --add-architecture i386 && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -41,7 +42,7 @@ RUN { getent group staff >/dev/null || groupadd -g 50 staff; } && \
     apt-get remove -y ca-certificates curl && \
     apt-get autoremove -y && \
     apt-get clean -y && \
-    rm -rf /var/lib/apt/lists/* /tmp/*
+    rm -rf /var/lib/apt/lists/* /tmp/* /tmp/.passwd /tmp/.group
 
 # Copy startup script and app config
 COPY startapp.sh /startapp.sh
