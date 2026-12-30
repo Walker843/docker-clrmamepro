@@ -5,7 +5,8 @@
 FROM jlesage/baseimage-gui:ubuntu-24.04-v4
 
 # Enable 32-bit architecture support and install Wine + dependencies
-RUN dpkg --add-architecture i386 && \
+RUN { getent group staff >/dev/null || groupadd -g 50 staff; } && \
+    dpkg --add-architecture i386 && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
